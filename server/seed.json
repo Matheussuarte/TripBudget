@@ -1,0 +1,134 @@
+{
+  "users": [
+    {
+      "id": "user_0001",
+      "name": "Ana",
+      "email": "ana@tripbudget.dev",
+      "password": "123456",
+      "trips": [
+        {
+          "id": "trip_0001",
+          "name": "Férias do Rio",
+          "destination": "Rio de Janeiro, RJ",
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-20",
+          "budget": 5000,
+          "category": "leisure",
+          "description": null
+        },
+        {
+          "id": "trip_0002",
+          "name": "Congresso de Tecnologia",
+          "destination": "São Paulo, SP",
+          "startDate": "2026-10-05",
+          "endDate": "2026-10-08",
+          "budget": 3200,
+          "category": "business",
+          "description": "Participação em palestras e reuniões com a equipe."
+        },
+        {
+          "id": "trip_0003",
+          "name": "Aniversário da mãe",
+          "destination": "Gramado, RS",
+          "startDate": "2026-12-28",
+          "endDate": "2027-01-03",
+          "budget": 1800,
+          "category": "leisure",
+          "description": null
+        },
+        {
+          "id": "trip_0004",
+          "name": "Viagem à praia",
+          "destination": "Maceió, AL",
+          "startDate": "2026-11-25",
+          "endDate": "2026-12-02",
+          "budget": 1000,
+          "category": "leisure",
+          "description": "Fim de ano com amigos."
+        }
+      ],
+      "expenses": [
+        {
+          "id": "exp_0001",
+          "tripId": "trip_0001",
+          "description": "Hospedagem",
+          "amount": 1200,
+          "category": "accommodation",
+          "date": "2026-12-10",
+          "notes": null
+        },
+        {
+          "id": "exp_0002",
+          "tripId": "trip_0002",
+          "description": "Passagem aérea",
+          "amount": 850,
+          "category": "transport",
+          "date": "2026-09-20",
+          "notes": "Compra antecipada"
+        },
+        {
+          "id": "exp_0003",
+          "tripId": "trip_0002",
+          "description": "Hotel",
+          "amount": 1100,
+          "category": "accommodation",
+          "date": "2026-10-05",
+          "notes": null
+        },
+        {
+          "id": "exp_0004",
+          "tripId": "trip_0002",
+          "description": "Jantar de equipe",
+          "amount": 260,
+          "category": "food",
+          "date": "2026-10-06",
+          "notes": null
+        },
+        {
+          "id": "exp_0005",
+          "tripId": "trip_0003",
+          "description": "Reserva da pousada",
+          "amount": 1900,
+          "category": "accommodation",
+          "date": "2026-11-20",
+          "notes": "Sinal já pago"
+        },
+        {
+          "id": "exp_0006",
+          "tripId": "trip_0004",
+          "description": "Táxi do aeroporto",
+          "amount": 95,
+          "category": "transport",
+          "date": "2026-11-25",
+          "notes": null
+        },
+        {
+          "id": "exp_0007",
+          "tripId": "trip_0004",
+          "description": "Passeio de barco",
+          "amount": 320,
+          "category": "leisure",
+          "date": "2026-11-28",
+          "notes": null
+        },
+        {
+          "id": "exp_0008",
+          "tripId": "trip_0004",
+          "description": "Restaurantes",
+          "amount": 410,
+          "category": "food",
+          "date": "2026-11-29",
+          "notes": "Jantares da semana"
+        }
+      ]
+    },
+    {
+      "id": "user_0002",
+      "name": "Bruno",
+      "email": "bruno@tripbudget.dev",
+      "password": "123456",
+      "trips": [],
+      "expenses": []
+    }
+  ]
+}

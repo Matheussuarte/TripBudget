@@ -22,7 +22,7 @@ Classes Dart em inglês, JSON camelCase, IDs String opacos gerados no servidor (
 
 Trip na resposta também contém status, totalSpent, available, usedPercentage (somente leitura). Expense na resposta também contém tripName (somente leitura, derivado do vínculo). User é implícito na sessão, sem userId enviado pelo cliente. Modelos usam factory fromJson; payloads de escrita não incluem campos derivados ou id.
 
-Categorias de viagem (códigos/labels adotados para MVP): leisure/Lazer, business/Negócios, family/Família, other/Outros. Categorias de despesa: accommodation/Hospedagem, food/Alimentação, transport/Transporte, activities/Passeios, other/Outros. Códigos estáveis; conferir labels e opções com Figma antes de implementar UI; se divergirem, reportar e alinhar contrato e seed conjuntamente, sem alteração silenciosa. Chips Todas não são categoria de registro.
+Categorias de viagem (códigos/labels adotados para MVP): leisure/Viagem a lazer, business/Viagem a trabalho. Categorias de despesa: food/Alimentação, transport/Transporte, accommodation/Hospedagem, leisure/Lazer. Códigos estáveis; conferir labels e opções com Figma antes de implementar UI; se divergirem, reportar e alinhar contrato e seed conjuntamente, sem alteração silenciosa. Chips Todas não são categoria de registro.
 
 ## 3. Regras de negócio
 
