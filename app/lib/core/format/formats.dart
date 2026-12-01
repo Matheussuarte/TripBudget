@@ -17,13 +17,18 @@ String formatPeriod(DateTime start, DateTime end) =>
     '${formatShortDate(start)} - ${formatShortDate(end)}';
 
 /// Lê um valor digitado em pt-BR: `5000`, `5.000,00` ou `5000,5`.
-/// Devolve `null` para texto vazio ou inválido. A validação de regra fica no ViewModel.
+/// Devolve `null` para texto vazio, inválido ou não finito (`NaN`, `Infinity`).
+/// A validação de regra fica no ViewModel.
 double? parseAmount(String input) {
   final cleaned = input.trim().replaceAll('.', '').replaceAll(',', '.');
   if (cleaned.isEmpty) {
     return null;
   }
-  return double.tryParse(cleaned);
+  final value = double.tryParse(cleaned);
+  if (value == null || !value.isFinite) {
+    return null;
+  }
+  return value;
 }
 
 /// Texto digitado em valor monetário com no máximo duas casas decimais.

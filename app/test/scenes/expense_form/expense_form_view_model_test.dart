@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripbudget_app/core/failure.dart';
 import 'package:tripbudget_app/core/presentation/load_state.dart';
+import 'package:tripbudget_app/core/result.dart';
 import 'package:tripbudget_app/data/models/expense.dart';
 import 'package:tripbudget_app/scenes/expense_form/expense_form_view_model.dart';
 
@@ -15,7 +16,34 @@ void fillValid(ExpenseFormViewModel vm) {
     ..updateDate(DateTime(2026, 11, 30));
 }
 
+class _ThrowingExpenseRepository extends FakeExpenseRepository {
+  @override
+  Future<Result<Expense>> create(ExpenseDraft draft) async {
+    throw StateError('falha inesperada');
+  }
+}
+
 void main() {
+  test('salvar libera o envio mesmo se o repositório lançar', () async {
+    final vm = ExpenseFormViewModel(
+      expenseId: null,
+      presetTripId: 'trip_0001',
+      tripRepository: FakeTripRepository(),
+      expenseRepository: _ThrowingExpenseRepository(),
+      coordinator: FakeCoordinator(),
+    );
+    await vm.load();
+    vm
+      ..updateDescription('Jantar')
+      ..updateAmount('120,50')
+      ..updateCategory(ExpenseCategory.food)
+      ..updateDate(DateTime(2026, 10, 6));
+
+    await expectLater(vm.submit(), throwsStateError);
+
+    expect(vm.saving, isFalse);
+  });
+
   setUpAll(initTestLocales);
 
   late FakeTripRepository trips;

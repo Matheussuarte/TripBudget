@@ -11,10 +11,11 @@ Middleware authMiddleware(SessionStore store) {
   return (inner) {
     return (request) {
       final header = request.headers['authorization'];
-      if (header == null || !header.startsWith('Bearer ')) {
+      // O esquema de autenticação é case-insensitive (RFC 7235).
+      if (header == null || !header.toLowerCase().startsWith('bearer ')) {
         throw const ApiError.unauthorized();
       }
-      final token = header.substring('Bearer '.length).trim();
+      final token = header.substring('bearer '.length).trim();
       final session = store.find(token);
       if (session == null) {
         throw const ApiError.unauthorized();

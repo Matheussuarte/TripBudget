@@ -69,6 +69,8 @@ class AppDependencies {
   final SummaryRepository summaryRepository;
   final AppNavigator navigator;
 
+  /// Libera a raiz. O aplicativo não chama este método: a raiz vive enquanto o
+  /// processo vive. Use-o em testes ou ao recriar a raiz.
   void dispose() {
     navigator.dispose();
     session.dispose();

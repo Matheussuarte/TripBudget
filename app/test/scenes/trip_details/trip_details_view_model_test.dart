@@ -63,7 +63,7 @@ void main() {
     expect(viewModel.hasActiveFilter, isTrue);
   });
 
-  test('editar viagem recarrega quando o formulário salvou', () async {
+  test('editar viagem recarrega; fechar não repropaga a alteração', () async {
     coordinator.tripFormResult = true;
     final viewModel = build();
     await viewModel.load();
@@ -71,8 +71,9 @@ void main() {
     await viewModel.editTrip();
 
     expect(coordinator.openedTripForms, ['trip_0001']);
+    // A origem já foi atualizada pelo salvamento do formulário (dataVersion).
     viewModel.close();
-    expect(coordinator.dismissals, [true]);
+    expect(coordinator.dismissals, [false]);
   });
 
   test('fechar sem alterações devolve falso', () async {

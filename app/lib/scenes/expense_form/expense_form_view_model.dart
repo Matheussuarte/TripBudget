@@ -163,29 +163,33 @@ class ExpenseFormViewModel extends ChangeNotifier with SafeNotifier {
     _formError = null;
     safeNotify();
 
-    final draft = ExpenseDraft(
-      tripId: _tripId!,
-      description: _description.trim(),
-      amount: parseAmount(_amountText)!,
-      category: _category!,
-      date: _date!,
-      notes: optionalNotes(_notes),
-    );
-    final result = switch (expenseId) {
-      null => await expenseRepository.create(draft),
-      final id => await expenseRepository.update(id, draft),
-    };
+    // try/finally: _saving volta a false mesmo se o repositório lançar.
+    try {
+      final draft = ExpenseDraft(
+        tripId: _tripId!,
+        description: _description.trim(),
+        amount: parseAmount(_amountText)!,
+        category: _category!,
+        date: _date!,
+        notes: optionalNotes(_notes),
+      );
+      final result = switch (expenseId) {
+        null => await expenseRepository.create(draft),
+        final id => await expenseRepository.update(id, draft),
+      };
 
-    if (isDisposed) {
-      return;
-    }
-    _saving = false;
-    switch (result) {
-      case Success():
-        coordinator.dismiss(true);
-      case Failure(:final failure):
-        _applyFailure(failure);
-        safeNotify();
+      if (isDisposed) {
+        return;
+      }
+      switch (result) {
+        case Success():
+          coordinator.dismiss(true);
+        case Failure(:final failure):
+          _applyFailure(failure);
+      }
+    } finally {
+      _saving = false;
+      safeNotify();
     }
   }
 
@@ -199,17 +203,20 @@ class ExpenseFormViewModel extends ChangeNotifier with SafeNotifier {
     _formError = null;
     safeNotify();
 
-    final result = await expenseRepository.delete(id);
-    if (isDisposed) {
-      return;
-    }
-    _deleting = false;
-    switch (result) {
-      case Success():
-        coordinator.dismiss(true);
-      case Failure(:final failure):
-        _formError = failure.message;
-        safeNotify();
+    try {
+      final result = await expenseRepository.delete(id);
+      if (isDisposed) {
+        return;
+      }
+      switch (result) {
+        case Success():
+          coordinator.dismiss(true);
+        case Failure(:final failure):
+          _formError = failure.message;
+      }
+    } finally {
+      _deleting = false;
+      safeNotify();
     }
   }
 

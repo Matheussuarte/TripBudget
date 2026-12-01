@@ -17,9 +17,13 @@ void registerAuthRoutes({
     final email = body['email'];
     final password = body['password'];
     final errors = <String, String>{
-      if (email is! String || email.trim().isEmpty)
+      if (email is! String)
+        'email': 'is required',
+      if (email is String && email.trim().isEmpty)
         'email': 'must not be empty',
-      if (password is! String || password.isEmpty)
+      if (password is! String)
+        'password': 'is required',
+      if (password is String && password.isEmpty)
         'password': 'must not be empty',
     };
     if (errors.isNotEmpty) {

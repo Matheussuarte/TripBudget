@@ -9,6 +9,25 @@ import 'package:tripbudget_app/core/result.dart';
 
 final _base = Uri.parse('http://localhost:8080');
 
+/// Cliente com envio e leitura do corpo lentos, para testar o timeout total.
+class _SlowClient extends http.BaseClient {
+  _SlowClient(this.sendDelay, this.bodyDelay);
+
+  final Duration sendDelay;
+  final Duration bodyDelay;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    await Future<void>.delayed(sendDelay);
+    Stream<List<int>> body() async* {
+      await Future<void>.delayed(bodyDelay);
+      yield utf8.encode('{}');
+    }
+
+    return http.StreamedResponse(body(), 200);
+  }
+}
+
 http.Response _json(Object body, int status) => http.Response(
   jsonEncode(body),
   status,
@@ -245,6 +264,37 @@ void main() {
     expect(
       _failureOf(await api.send('GET', '/viagens')).kind,
       FailureKind.timeout,
+    );
+  });
+
+  test('timeout cobre envio e leitura do corpo em conjunto', () async {
+    // Cada etapa fica abaixo do limite, mas o total passa dele.
+    final api = ApiClient(
+      baseUrl: _base,
+      httpClient: _SlowClient(
+        const Duration(milliseconds: 70),
+        const Duration(milliseconds: 70),
+      ),
+      tokenOf: () => 'tok',
+      onSessionExpired: () {},
+      timeout: const Duration(milliseconds: 100),
+    );
+
+    expect(
+      _failureOf(await api.send('GET', '/viagens')).kind,
+      FailureKind.timeout,
+    );
+  });
+
+  test('código de erro não textual vira falha tratada, sem exceção', () async {
+    final api = buildClient(
+      (request) async =>
+          _json({'error': {'code': 123, 'message': 'x'}}, 422),
+    );
+
+    expect(
+      _failureOf(await api.send('GET', '/viagens')).kind,
+      FailureKind.unexpectedResponse,
     );
   });
 

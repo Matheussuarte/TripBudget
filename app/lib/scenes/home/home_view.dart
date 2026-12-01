@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tripbudget_design_system/design_system.dart';
 
 import '../../core/format/formats.dart';
+import '../../core/presentation/budget_tone.dart';
 import '../../core/presentation/category_icons.dart';
 import '../../core/presentation/load_state.dart';
 import 'home_view_model.dart';
@@ -64,6 +65,10 @@ class _HomeContent extends StatelessWidget {
           spent: summary.totalSpent,
           balance: summary.available,
           percent: summary.usedPercentage,
+          tone: budgetToneFor(
+            budget: summary.totalBudget,
+            spent: summary.totalSpent,
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
@@ -88,6 +93,7 @@ class _HomeContent extends StatelessWidget {
               budget: trip.budget,
               spent: trip.totalSpent,
               percent: trip.usedPercentage,
+              tone: budgetToneFor(budget: trip.budget, spent: trip.totalSpent),
               period: formatPeriod(trip.startDate, trip.endDate),
               icon: tripCategoryIcon(trip.category),
               onPressed: () => viewModel.openTrip(trip.id),

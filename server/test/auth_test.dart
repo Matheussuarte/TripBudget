@@ -70,6 +70,23 @@ void main() {
       expect(response.statusCode, 400);
     });
 
+    test('corpo vazio retorna 422 com campos ausentes', () async {
+      final response = await api.send('POST', '/auth/login', body: '');
+      expect(response.statusCode, 422);
+      final fields = await errorFields(response);
+      expect(fields.keys, containsAll(['email', 'password']));
+    });
+
+    test('esquema Bearer é aceito em qualquer caixa', () async {
+      final token = await api.login();
+      final response = await api.send(
+        'GET',
+        '/me',
+        headers: {'authorization': 'bearer $token'},
+      );
+      expect(response.statusCode, 200);
+    });
+
     test('dois logins do mesmo usuário geram sessões independentes', () async {
       final first = await api.login();
       final second = await api.login();

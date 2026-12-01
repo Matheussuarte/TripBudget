@@ -34,6 +34,26 @@ void main() {
     expect(trips.listCalls.single.status, isNull);
   });
 
+  test('alteração de dados recarrega preservando busca e filtro', () async {
+    final viewModel = build();
+    await viewModel.load();
+    viewModel.selectStatus(TripStatus.inProgress);
+    viewModel.setQuery('Rio');
+    await Future<void>.delayed(
+      tripSearchDebounce + const Duration(milliseconds: 50),
+    );
+    final callsBefore = trips.listCalls.length;
+
+    coordinator.bumpDataVersion();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(trips.listCalls.length, callsBefore + 1);
+    expect(trips.listCalls.last.query, 'Rio');
+    expect(trips.listCalls.last.status, TripStatus.inProgress);
+    expect(viewModel.query, 'Rio');
+    expect(viewModel.status, TripStatus.inProgress);
+  });
+
   test('filtro de status é enviado à API', () async {
     final viewModel = build();
 

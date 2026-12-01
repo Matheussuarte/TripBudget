@@ -19,7 +19,12 @@ class ExpensesViewModel extends ChangeNotifier with SafeNotifier {
     required this.expenseRepository,
     required this.summaryRepository,
     required this.coordinator,
-  });
+  }) {
+    // Alterações de dados recarregam a lista sem perder busca e filtros.
+    coordinator.dataVersion.addListener(_onDataChanged);
+  }
+
+  void _onDataChanged() => load();
 
   final ExpenseRepository expenseRepository;
   final SummaryRepository summaryRepository;
@@ -100,6 +105,7 @@ class ExpensesViewModel extends ChangeNotifier with SafeNotifier {
 
   @override
   void dispose() {
+    coordinator.dataVersion.removeListener(_onDataChanged);
     _debounce?.cancel();
     super.dispose();
   }

@@ -153,30 +153,34 @@ class TripFormViewModel extends ChangeNotifier with SafeNotifier {
     _formError = null;
     safeNotify();
 
-    final draft = TripDraft(
-      name: _name.trim(),
-      destination: _destination.trim(),
-      startDate: _startDate!,
-      endDate: _endDate!,
-      budget: parseAmount(_budgetText)!,
-      category: _category!,
-      description: optionalText(_description),
-    );
-    final result = switch (tripId) {
-      null => await tripRepository.create(draft),
-      final id => await tripRepository.update(id, draft),
-    };
+    // try/finally: _saving volta a false mesmo se o repositório lançar.
+    try {
+      final draft = TripDraft(
+        name: _name.trim(),
+        destination: _destination.trim(),
+        startDate: _startDate!,
+        endDate: _endDate!,
+        budget: parseAmount(_budgetText)!,
+        category: _category!,
+        description: optionalText(_description),
+      );
+      final result = switch (tripId) {
+        null => await tripRepository.create(draft),
+        final id => await tripRepository.update(id, draft),
+      };
 
-    if (isDisposed) {
-      return;
-    }
-    _saving = false;
-    switch (result) {
-      case Success():
-        coordinator.dismiss(true);
-      case Failure(:final failure):
-        _applyFailure(failure);
-        safeNotify();
+      if (isDisposed) {
+        return;
+      }
+      switch (result) {
+        case Success():
+          coordinator.dismiss(true);
+        case Failure(:final failure):
+          _applyFailure(failure);
+      }
+    } finally {
+      _saving = false;
+      safeNotify();
     }
   }
 

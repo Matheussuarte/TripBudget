@@ -28,7 +28,6 @@ class TripDetailsViewModel extends ChangeNotifier with SafeNotifier {
   ExpenseCategory? _categoryFilter;
   String? _errorMessage;
   bool _deleting = false;
-  bool _changed = false;
   int _latestRequest = 0;
 
   LoadState get state => _state;
@@ -78,9 +77,9 @@ class TripDetailsViewModel extends ChangeNotifier with SafeNotifier {
   }
 
   Future<void> editTrip() async {
+    // Salvar já incrementa dataVersion na origem; aqui só recarrega esta tela.
     final saved = await coordinator.openTripForm(tripId: tripId);
     if (saved) {
-      _changed = true;
       await load();
     }
   }
@@ -88,7 +87,6 @@ class TripDetailsViewModel extends ChangeNotifier with SafeNotifier {
   Future<void> addExpense() async {
     final saved = await coordinator.openExpenseForm(tripId: tripId);
     if (saved) {
-      _changed = true;
       await load();
     }
   }
@@ -96,7 +94,6 @@ class TripDetailsViewModel extends ChangeNotifier with SafeNotifier {
   Future<void> openExpense(String expenseId) async {
     final changed = await coordinator.openExpenseForm(expenseId: expenseId);
     if (changed) {
-      _changed = true;
       await load();
     }
   }
@@ -107,22 +104,26 @@ class TripDetailsViewModel extends ChangeNotifier with SafeNotifier {
       return;
     }
     _deleting = true;
+    _errorMessage = null;
     safeNotify();
 
-    final result = await tripRepository.delete(tripId);
-    if (isDisposed) {
-      return;
-    }
-    _deleting = false;
-    switch (result) {
-      case Success():
-        coordinator.dismiss(true);
-      case Failure(:final failure):
-        _errorMessage = failure.message;
-        safeNotify();
+    try {
+      final result = await tripRepository.delete(tripId);
+      if (isDisposed) {
+        return;
+      }
+      switch (result) {
+        case Success():
+          coordinator.dismiss(true);
+        case Failure(:final failure):
+          _errorMessage = failure.message;
+      }
+    } finally {
+      _deleting = false;
+      safeNotify();
     }
   }
 
-  /// Fecha a tela informando se algo mudou, para a origem atualizar seus dados.
-  void close() => coordinator.dismiss(_changed);
+  /// Fecha a tela. Alterações já atualizaram a origem ao serem salvas.
+  void close() => coordinator.dismiss();
 }

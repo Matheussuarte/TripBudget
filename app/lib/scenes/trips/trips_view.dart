@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tripbudget_design_system/design_system.dart';
 
 import '../../core/format/formats.dart';
+import '../../core/presentation/budget_tone.dart';
 import '../../core/presentation/category_icons.dart';
 import '../../core/presentation/load_state.dart';
 import '../../data/models/trip.dart';
@@ -141,6 +142,7 @@ class _TripItem extends StatelessWidget {
       budget: trip.budget,
       spent: trip.totalSpent,
       percent: trip.usedPercentage,
+      tone: budgetToneFor(budget: trip.budget, spent: trip.totalSpent),
       period: formatPeriod(trip.startDate, trip.endDate),
       icon: tripCategoryIcon(trip.category),
       onPressed: onOpen,

@@ -13,7 +13,12 @@ import '../../data/repositories/trip_repository.dart';
 const tripSearchDebounce = Duration(milliseconds: 300);
 
 class TripsViewModel extends ChangeNotifier with SafeNotifier {
-  TripsViewModel({required this.tripRepository, required this.coordinator});
+  TripsViewModel({required this.tripRepository, required this.coordinator}) {
+    // Alterações de dados recarregam a lista sem perder busca e filtros.
+    coordinator.dataVersion.addListener(_onDataChanged);
+  }
+
+  void _onDataChanged() => load();
 
   final TripRepository tripRepository;
   final AppCoordinator coordinator;
@@ -84,6 +89,7 @@ class TripsViewModel extends ChangeNotifier with SafeNotifier {
 
   @override
   void dispose() {
+    coordinator.dataVersion.removeListener(_onDataChanged);
     _debounce?.cancel();
     super.dispose();
   }

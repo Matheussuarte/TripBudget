@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tripbudget_design_system/design_system.dart';
 
 import '../../core/format/formats.dart';
+import '../../core/presentation/budget_tone.dart';
 import '../../core/presentation/category_icons.dart';
 import '../../core/presentation/load_state.dart';
 import '../../data/models/expense.dart';
@@ -80,6 +81,12 @@ class TripDetailsView extends StatelessWidget {
         );
         if (confirmed == true) {
           await viewModel.deleteTrip();
+          final error = viewModel.errorMessage;
+          if (error != null && context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(error)));
+          }
         }
     }
   }
@@ -105,6 +112,7 @@ class _TripDetailsContent extends StatelessWidget {
           spent: trip.totalSpent,
           balance: trip.available,
           percent: trip.usedPercentage,
+          tone: budgetToneFor(budget: trip.budget, spent: trip.totalSpent),
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(

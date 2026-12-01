@@ -1,10 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripbudget_app/core/failure.dart';
 import 'package:tripbudget_app/core/presentation/load_state.dart';
+import 'package:tripbudget_app/core/result.dart';
 import 'package:tripbudget_app/data/models/trip.dart';
 import 'package:tripbudget_app/scenes/trip_form/trip_form_view_model.dart';
 
 import '../../fakes/fakes.dart';
+
+class _ThrowingTripRepository extends FakeTripRepository {
+  @override
+  Future<Result<Trip>> create(TripDraft draft) async {
+    throw StateError('falha inesperada');
+  }
+}
 
 void fillValid(TripFormViewModel vm) {
   vm
@@ -18,6 +26,20 @@ void fillValid(TripFormViewModel vm) {
 
 void main() {
   setUpAll(initTestLocales);
+
+  test('salvar libera o envio mesmo se o repositório lançar', () async {
+    final vm = TripFormViewModel(
+      tripId: null,
+      tripRepository: _ThrowingTripRepository(),
+      coordinator: FakeCoordinator(),
+    );
+    await vm.load();
+    fillValid(vm);
+
+    await expectLater(vm.submit(), throwsStateError);
+
+    expect(vm.saving, isFalse);
+  });
 
   group('validação de apresentação', () {
     Map<String, String> validate({

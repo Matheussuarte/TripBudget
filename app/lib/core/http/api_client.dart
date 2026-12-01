@@ -58,15 +58,19 @@ class ApiClient {
     }
 
     try {
-      final streamed = await httpClient.send(request).timeout(timeout);
-      final response = await http.Response.fromStream(streamed)
-          .timeout(timeout);
+      // Um único timeout cobre envio e leitura do corpo (contrato §5).
+      final response = await _perform(request).timeout(timeout);
       return _interpret(response, requiresAuth: requiresAuth);
     } on TimeoutException {
       return Failure<Object?>(const AppFailure(FailureKind.timeout));
     } on http.ClientException {
       return Failure<Object?>(const AppFailure(FailureKind.network));
     }
+  }
+
+  Future<http.Response> _perform(http.Request request) async {
+    final streamed = await httpClient.send(request);
+    return http.Response.fromStream(streamed);
   }
 
   Result<Object?> _interpret(
@@ -131,7 +135,8 @@ class ApiClient {
                   entry.key.toString(): entry.value.toString(),
               }
             : <String, String>{};
-        return _ApiError(error['code'] as String?, fields);
+        final code = error['code'];
+        return _ApiError(code is String ? code : null, fields);
       }
     } on FormatException {
       // Corpo que não é JSON: tratado pelo status HTTP.

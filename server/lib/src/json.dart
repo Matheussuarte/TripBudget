@@ -19,12 +19,13 @@ Response noContent() => Response(204);
 
 /// Lê o corpo da requisição como objeto JSON.
 ///
-/// Lança [ApiError.badRequest] se o corpo estiver vazio, for JSON malformado
-/// ou não for um objeto.
+/// Corpo vazio é tratado como objeto sem campos, para que a validação de
+/// cada rota responda 422 com `fields` (campos ausentes). Lança
+/// [ApiError.badRequest] apenas se o JSON for malformado ou não for objeto.
 Future<JsonMap> readJsonObject(Request request) async {
   final raw = await request.readAsString();
   if (raw.trim().isEmpty) {
-    throw const ApiError.badRequest('Request body is empty');
+    return <String, dynamic>{};
   }
   final Object? decoded;
   try {

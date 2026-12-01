@@ -1,0 +1,8 @@
+References/
+
+# Artefatos gerados e configuração local
+design_system/.dart_tool/
+design_system/build/
+design_system/pubspec.lock
+.idea/
+ScreenReferences/

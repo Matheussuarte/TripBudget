@@ -238,6 +238,9 @@ class FakeCoordinator implements AppCoordinator {
   final List<({String? expenseId, String? tripId})> openedExpenseForms = [];
   final List<bool> dismissals = [];
 
+  /// Simula uma alteração de dados, como o salvamento de um formulário faz.
+  void bumpDataVersion() => _version.value++;
+
   bool tripDetailsResult = false;
   bool tripFormResult = false;
   bool expenseFormResult = false;

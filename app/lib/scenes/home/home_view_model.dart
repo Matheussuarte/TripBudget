@@ -22,7 +22,11 @@ class HomeViewModel extends ChangeNotifier with SafeNotifier {
     required this.authRepository,
     required this.session,
     required this.coordinator,
-  });
+  }) {
+    coordinator.dataVersion.addListener(_onDataChanged);
+  }
+
+  void _onDataChanged() => load();
 
   final SummaryRepository summaryRepository;
   final TripRepository tripRepository;
@@ -35,6 +39,7 @@ class HomeViewModel extends ChangeNotifier with SafeNotifier {
   List<Trip> _trips = const [];
   String? _errorMessage;
   bool _loggingOut = false;
+  int _latestRequest = 0;
 
   LoadState get state => _state;
   FinancialSummary? get summary => _summary;
@@ -45,16 +50,17 @@ class HomeViewModel extends ChangeNotifier with SafeNotifier {
   List<Trip> get recentTrips => _trips.take(homeTripLimit).toList();
 
   Future<void> load() async {
+    final request = ++_latestRequest;
     _state = LoadState.loading;
     _errorMessage = null;
     safeNotify();
 
     final summaryResult = await summaryRepository.load();
-    if (isDisposed) {
+    if (isDisposed || request != _latestRequest) {
       return;
     }
     final tripsResult = await tripRepository.list();
-    if (isDisposed) {
+    if (isDisposed || request != _latestRequest) {
       return;
     }
 
@@ -68,6 +74,12 @@ class HomeViewModel extends ChangeNotifier with SafeNotifier {
       _state = LoadState.ready;
     }
     safeNotify();
+  }
+
+  @override
+  void dispose() {
+    coordinator.dataVersion.removeListener(_onDataChanged);
+    super.dispose();
   }
 
   Future<void> openTrip(String tripId) async {
