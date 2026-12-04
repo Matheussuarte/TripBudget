@@ -7,6 +7,9 @@ description: Implementa ou revisa o backend Dart do TripBudget, rotas REST, aute
 ## Referência e escopo
 Base técnica: `server.zip` do professor. Adaptar transações de carteira para viagens e despesas. Não copiar domínio nem adicionar rotas sem necessidade. Seguir `docs/api-contract.md`, contrato consolidado. Shelf, Shelf Router, seed JSON, armazenamento em memória e autenticação simplificada estão aprovados.
 
+## Ponto de partida
+Design System e Sample já concluídos; não modificá-los para implementar o backend. Inspecionar se `server/` já existe e preservar trabalho local. Implementar e testar os 15 endpoints do contrato antes da integração das Scenes.
+
 ## Estrutura e responsabilidades
 Manter pacote Dart independente em `server/`, com pubspec próprio. Referência usa SDK ^3.13.0, shelf ^1.4.2, shelf_router ^1.1.4, test ^1.25.6 e lints ^6.0.0; verificar compatibilidade local.
 - `bin/server.dart`: inicialização, configuração de porta e execução do handler; sem regras de negócio.

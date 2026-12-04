@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:tripbudget_design_system/design_system.dart';
 
@@ -22,10 +23,10 @@ class LoginView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  Icons.luggage_outlined,
-                  size: 48,
-                  color: AppColors.primary,
+                SvgPicture.asset(
+                  'assets/images/icon_login.svg',
+                  width: 76,
+                  height: 76,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text.rich(
